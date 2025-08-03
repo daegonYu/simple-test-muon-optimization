@@ -43,3 +43,36 @@ python adamw_test.py
 # test muon
 python muon_test.py
 ```
+
+
+---
+
+
+### ⚙️ Hyperparameter Settings
+
+| Item                    | AdamW Configuration                | Muon Configuration                  |
+| ----------------------- | ---------------------------------- | ----------------------------------- |
+| Model                   | `bert-base-uncased`                | `bert-base-uncased`                 |
+| Dataset                 | GLUE `sst2`                        | GLUE `sst2`                         |
+| Max Sequence Length     | 128                                | 128                                 |
+| Batch Size (train/eval) | 32 / 8                             | 32 / 8                              |
+| Optimizer               | AdamW                              | SingleDeviceMuonWithAuxAdam         |
+| Learning Rate           | 5e-5 (uniform for all parameters)  | 2e-4 (hidden layers), 5e-5 (others) |
+| Weight Decay            | 0.01                               | 0.01                                |
+| Number of Epochs        | 3                                  | 3                                   |
+| Scheduler               | Linear scheduler (10 warmup steps) | Linear scheduler (10 warmup steps)  |
+| Seed                    | 42                                 | 42                                  |
+| Evaluation Strategy     | Every 10 steps (`eval_steps=10`)   | Every 10 steps (`eval_steps=10`)    |
+| Saving Strategy         | Save per epoch                     | Save per epoch                      |
+
+💡 **Key differences of Muon optimizer:**
+
+* Applies **Muon only to hidden layer parameters** with 2 or more dimensions (`lr=2e-4`)
+* Uses **AdamW as an auxiliary optimizer** for all other parameters (`lr=5e-5`, `betas=(0.9, 0.95)`)
+
+---
+
+### 📌 Additional Notes
+
+* Muon is applied **only to parameters with two or more dimensions**, while components such as LayerNorm and Bias are still optimized using AdamW.
+
